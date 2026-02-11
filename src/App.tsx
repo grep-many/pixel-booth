@@ -4,7 +4,6 @@ import { Experience, UI } from "./components";
 
 const App = () => {
   return (
-      // <Viverse clientId={import.meta.env.VITE_VIVERSE_APP_ID}>
     <Viverse>
       <UI />
       <Canvas>
