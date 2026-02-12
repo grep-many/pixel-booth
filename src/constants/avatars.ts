@@ -22,4 +22,4 @@ export const AVATAR_LIST: Pick<AvatarItem,"id"|"vrmUrl"|"headIconUrl">[] = [
     vrmUrl:
       "https://avatar.viverse.com/api/meetingareaselector/v2/newgenavatar/avatars/7794b8b1e77831d9bdc79df989c39a60a1dbd15170a4c0e5356af59536e55680b1ae/files?filetype=model&lod=original",
   },
-];
+] as const;

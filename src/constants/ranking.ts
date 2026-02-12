@@ -110,4 +110,4 @@ export const LEADERBOARD:Leaderboard = {
     { name: "Ryan Fisher", rank: 98, value: 1 },
     { name: "Sophia Ellis", rank: 99, value: 1 },
   ],
-};
+} as const;
