@@ -40,11 +40,7 @@ export const Experience = () => {
       <ambientLight intensity={1} />
 
       <React.Suspense fallback={null}>
-        <SimpleCharacter
-          key={avatar.id}
-          ref={characterRef}
-          model={modelConfig}
-        />
+        <SimpleCharacter key={avatar.id} ref={characterRef} model={modelConfig} />
       </React.Suspense>
 
       <InfiniteWorld />

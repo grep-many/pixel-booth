@@ -5,9 +5,9 @@ type PlayerStats = {
 };
 
 type Leaderboard = {
-  ranking:PlayerStats[]
-}
-export const LEADERBOARD:Leaderboard = {
+  ranking: PlayerStats[];
+};
+export const LEADERBOARD: Leaderboard = {
   ranking: [
     { name: "Wawa Sensei", rank: 0, value: 123 },
     { name: "John Doe", rank: 1, value: 52 },

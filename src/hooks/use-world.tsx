@@ -41,4 +41,7 @@ export const useWorld = create<WorldState>((set, get) => ({
 
     get().characterPosition.copy(position);
   },
+
+  loadData: async () => {
+  },
 }));
