@@ -1,0 +1,42 @@
+import { GRID_CELL_SIZE, HALF_GRID_CELL_SIZE } from "@/constants";
+import { useWorld } from "@/hooks";
+import { BvhPhysicsBody, PrototypeBox } from "@react-three/viverse";
+import type React from "react";
+
+interface Props {
+  groupProps?: React.ComponentProps<"group">;
+}
+
+export const InfiniteWorld = ({ groupProps }: Props) => {
+  const { gridPosition, gridSize } = useWorld();
+
+  return (
+    <group
+      {...groupProps}
+      position-x={(-gridSize.x / 2) * GRID_CELL_SIZE + HALF_GRID_CELL_SIZE}
+      position-y={-0.5}
+      position-z={(-gridSize.y / 2) * GRID_CELL_SIZE + HALF_GRID_CELL_SIZE}
+    >
+      {Array.from({ length: gridSize.x }, (_, i) => i).map((x) =>
+        Array.from({ length: gridSize.y }, (_, i) => i).map((y) => {
+          const roomX = x + gridPosition.x - Math.floor(gridSize.x / 2);
+          const roomY = y + gridPosition.y - Math.floor(gridSize.y / 2);
+          return (
+            <group
+              key={`${x}-${y}`}
+              position={[
+                x * GRID_CELL_SIZE + gridPosition.x * GRID_CELL_SIZE,
+                0,
+                y * GRID_CELL_SIZE + gridPosition.y * GRID_CELL_SIZE,
+              ]}
+            >
+              <BvhPhysicsBody kinematic>
+                <PrototypeBox color={"#ffffff"} scale={[10, 0.5, 10]} position={[0, -2, 0]} />
+              </BvhPhysicsBody>
+            </group>
+          );
+        }),
+      )}
+    </group>
+  );
+};

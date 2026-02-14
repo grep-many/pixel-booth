@@ -17,6 +17,7 @@ interface WorldState {
   gridSize: { x: number; y: number };
 
   setAvatar: (avatar: AvatarItem) => void;
+  computeCharacterCell: (postion: Vector3) => void;
 }
 
 export const useWorld = create<WorldState>((set, get) => ({
@@ -37,7 +38,7 @@ export const useWorld = create<WorldState>((set, get) => ({
       console.log("New Cell:", newCellX, newCellZ);
       set({ gridPosition: { x: newCellX, y: newCellZ } });
     }
-    
+
     get().characterPosition.copy(position);
   },
 }));
