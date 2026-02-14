@@ -1,3 +1,4 @@
+// Note: LocalStorage has limited storage so we implemented the indexed data this file is completely safe to remove and if removed then update the src/hooks/index.ts file by removing the export * from "./pocket-local"
 export interface PBLocalData {
   id: string;
   cellX: number;

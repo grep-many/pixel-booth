@@ -8,19 +8,18 @@ interface Props {
   groupProps?: React.ComponentProps<"group">;
 }
 
-
 export const InfiniteWorld = ({ groupProps }: Props) => {
   const { gridPosition, gridSize } = useWorld();
 
   return (
     <group
       {...groupProps}
-      position-x={(-gridSize.x / 2) * GRID_CELL_SIZE + HALF_GRID_CELL_SIZE}
+      position-x={(-gridSize.x / 2) * GRID_CELL_SIZE + HALF_GRID_CELL_SIZE} // Center the grid
       position-y={-0.5}
-      position-z={(-gridSize.y / 2) * GRID_CELL_SIZE + HALF_GRID_CELL_SIZE}
+      position-z={(-gridSize.y / 2) * GRID_CELL_SIZE + HALF_GRID_CELL_SIZE} // Center the grid
     >
       {Array.from({ length: gridSize.x }, (_, i) => i).map((x) =>
-        Array.from({ length: gridSize.y }, (_, i) => i).map((y) => {
+        Array.from({ length: gridSize.y }, (_, j) => j).map((y) => {
           const roomX = x + gridPosition.x - Math.floor(gridSize.x / 2);
           const roomY = y + gridPosition.y - Math.floor(gridSize.y / 2);
           return (
@@ -32,6 +31,9 @@ export const InfiniteWorld = ({ groupProps }: Props) => {
                 y * GRID_CELL_SIZE + gridPosition.y * GRID_CELL_SIZE,
               ]}
             >
+              {/* {gridPosition.x === roomX && gridPosition.y === roomY && (
+                  <FrameColliders />
+              )} */}
               <BvhPhysicsBody kinematic>
                 <PrototypeBox color={"#ffffff"} scale={[10, 0.5, 10]} position={[0, -0.26, 0]} />
               </BvhPhysicsBody>

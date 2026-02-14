@@ -1,2 +1,2 @@
-export * from "./pocket-local"
-export * from "./pocket-indexed"
+export * from "./pocket-local";
+export * from "./pocket-indexed";
