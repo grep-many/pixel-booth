@@ -16,6 +16,8 @@ const App = () => {
       <UI />
       <Canvas camera={{ position: [3, 3, 3], fov: 30 }} gl={{ preserveDrawingBuffer: true }}>
         <GLCapturer />
+        <color attach={"background"} args={["#151118"]} />
+        <fog attach={"fog"} color={"#151118"} near={16} far={22} args={["#151118"]} />
         <Experience />
       </Canvas>
     </Viverse>

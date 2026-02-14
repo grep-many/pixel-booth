@@ -1,8 +1,9 @@
 import { GRID_CELL_SIZE, HALF_GRID_CELL_SIZE } from "@/constants";
 import { useWorld } from "@/hooks";
 import { Text } from "@react-three/drei";
-import { BvhPhysicsBody, PrototypeBox } from "@react-three/viverse";
+import { BvhPhysicsBody } from "@react-three/viverse";
 import type React from "react";
+import { Room } from "@/components";
 
 interface Props {
   groupProps?: React.ComponentProps<"group">;
@@ -35,7 +36,7 @@ export const InfiniteWorld = ({ groupProps }: Props) => {
                   <FrameColliders />
               )} */}
               <BvhPhysicsBody kinematic>
-                <PrototypeBox color={"#ffffff"} scale={[10, 0.5, 10]} position={[0, -0.26, 0]} />
+                <Room x={roomX} y={roomY} />
               </BvhPhysicsBody>
               <Text
                 fontSize={1}

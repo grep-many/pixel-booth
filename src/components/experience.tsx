@@ -35,14 +35,11 @@ export const Experience = () => {
 
   return (
     <>
-      <Sky />
       <directionalLight intensity={1.2} position={[5, 10, 10]} castShadow />
       <ambientLight intensity={1} />
-
       <React.Suspense fallback={null}>
         <SimpleCharacter key={avatar.id} ref={characterRef} model={modelConfig} />
       </React.Suspense>
-
       <InfiniteWorld />
     </>
   );
