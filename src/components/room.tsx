@@ -59,7 +59,7 @@ export const Room = memo(({ x, y, ...props }: { x: number; y: number; [key: stri
       {/* Note: If you want to be able to deselect by clicking the floor, 
           you could add an onClick to the Gltf or a background plane 
       */}
-      {renderPicture("01", [-Math.PI / 2, 0, 0])}
+      {renderPicture("01", [-Math.PI/2, 0, 0])}
       {renderPicture("02", [-Math.PI / 2, 0, Math.PI / 2])}
       {renderPicture("03", [-Math.PI / 2, 0, Math.PI / 2])}
       {renderPicture("04", [-Math.PI / 2, 0, Math.PI / 2])}

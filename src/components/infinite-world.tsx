@@ -4,12 +4,9 @@ import { Text } from "@react-three/drei";
 import { BvhPhysicsBody } from "@react-three/viverse";
 import React from "react";
 import { Room } from "@/components";
+import { FrameColliders } from "./frame-colliders";
 
-interface Props {
-  groupProps?: React.ComponentProps<"group">;
-}
-
-export const InfiniteWorld = ({ groupProps }: Props) => {
+export const InfiniteWorld = (groupProps: React.ComponentProps<"group">) => {
   // Use selectors to only re-render if these specific values change
   const gridPosition = useWorld((state) => state.gridPosition);
   const gridSize = useWorld((state) => state.gridSize);
@@ -34,9 +31,7 @@ export const InfiniteWorld = ({ groupProps }: Props) => {
                 y * GRID_CELL_SIZE + gridPosition.y * GRID_CELL_SIZE,
               ]}
             >
-              {/* {gridPosition.x === roomX && gridPosition.y === roomY && (
-                   <FrameColliders /> 
-              )} */}
+              {gridPosition.x === roomX && gridPosition.y === roomY && <FrameColliders />}
               <BvhPhysicsBody kinematic>
                 <Room x={roomX} y={roomY} />
               </BvhPhysicsBody>
