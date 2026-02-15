@@ -96,8 +96,11 @@ export const useWorld = create<WorldState>((set, get) => ({
   setGl: (gl) => set({ gl }),
 
   setHoveredFrame: (frame) => {
-    if (get().mode === "photo") return;
-    if (frame) audios.action.play();
+    const { mode, hoveredFrame } = get();
+    if (mode === "photo" && !frame) return;
+    if (mode === "explore" && frame && frame !== hoveredFrame) {
+      audios.action.play();
+    }
     set({ hoveredFrame: frame });
   },
 
@@ -119,14 +122,15 @@ export const useWorld = create<WorldState>((set, get) => ({
     const newCellX = Math.floor((position.x + HALF_GRID_CELL_SIZE) / GRID_CELL_SIZE);
     const newCellZ = Math.floor((position.z + HALF_GRID_CELL_SIZE) / GRID_CELL_SIZE);
     const { gridPosition } = get();
-
     if (newCellX !== gridPosition.x || newCellZ !== gridPosition.y) {
+      console.log("New Cell:", newCellX, newCellZ);
       set({ gridPosition: { x: newCellX, y: newCellZ } });
     }
     get().characterPosition.copy(position);
   },
 
   loadPhotos: async () => {
+    console.log("[World] Loading photos from DB...");
     const records = await pb.getFullList();
     const orderedPhotos: Record<string, PBData[]> = {};
 
@@ -141,12 +145,19 @@ export const useWorld = create<WorldState>((set, get) => ({
 
   saveScreenshotAndUpload: async (profile) => {
     const gl = get().gl;
+    const hoveredFrame = get().hoveredFrame;
+
+    // FIX: If no frame is selected/hovered, don't save.
+    if (!hoveredFrame) {
+      console.warn("No frame selected. Looking at a frame is required to save.");
+      return;
+    }
+
     if (!gl) return console.warn("WebGL context not set");
 
     set({ uploading: true });
     audios.shutter.play();
 
-    // Calculate dimensions for square crop
     const size = Math.min(gl.domElement.width, gl.domElement.height);
     const sizeOutput = Math.min(size, 1024);
     const offsetX = (gl.domElement.width - size) / 2;
@@ -156,7 +167,6 @@ export const useWorld = create<WorldState>((set, get) => ({
     canvas.width = sizeOutput;
     canvas.height = sizeOutput;
     const ctx = canvas.getContext("2d");
-
     if (!ctx) return;
 
     ctx.drawImage(gl.domElement, offsetX, offsetY, size, size, 0, 0, sizeOutput, sizeOutput);
@@ -167,14 +177,14 @@ export const useWorld = create<WorldState>((set, get) => ({
       const photoData: Omit<PBData, "id" | "created" | "updated"> = {
         cellX: get().gridPosition.x,
         cellY: get().gridPosition.y,
-        frame: get().hoveredFrame || "default",
+        frame: hoveredFrame, // Will never be "default" now because of the check above
         username: profile.name,
         headIconUrl: profile.activeAvatar.headIconUrl,
-        photo: blob, // Store directly as Blob in IndexedDB
+        photo: blob,
       };
 
       await pb.create(photoData);
-      await get().loadPhotos(); // Refresh the list
+      await get().loadPhotos();
 
       set({ hoveredFrame: null, uploading: false });
       get().setMode("explore");

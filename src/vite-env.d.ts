@@ -6,7 +6,7 @@ declare module "*.glb" {
 }
 
 interface ImportMetaEnv {
-  readonly VITE_VIVERSE_APP_ID: string;
+  readonly VITE_VIVERSE_APP_ID?: string;
 }
 
 interface ImportMeta {

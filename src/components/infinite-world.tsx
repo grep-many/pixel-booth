@@ -2,7 +2,7 @@ import { GRID_CELL_SIZE, HALF_GRID_CELL_SIZE } from "@/constants";
 import { useWorld } from "@/hooks";
 import { Text } from "@react-three/drei";
 import { BvhPhysicsBody } from "@react-three/viverse";
-import type React from "react";
+import React from "react";
 import { Room } from "@/components";
 
 interface Props {
@@ -10,7 +10,9 @@ interface Props {
 }
 
 export const InfiniteWorld = ({ groupProps }: Props) => {
-  const { gridPosition, gridSize } = useWorld();
+  // Use selectors to only re-render if these specific values change
+  const gridPosition = useWorld((state) => state.gridPosition);
+  const gridSize = useWorld((state) => state.gridSize);
 
   return (
     <group
@@ -33,7 +35,7 @@ export const InfiniteWorld = ({ groupProps }: Props) => {
               ]}
             >
               {/* {gridPosition.x === roomX && gridPosition.y === roomY && (
-                  <FrameColliders />
+                   <FrameColliders /> 
               )} */}
               <BvhPhysicsBody kinematic>
                 <Room x={roomX} y={roomY} />

@@ -1,4 +1,3 @@
-// Put this in a new file or at the bottom of your Experience.tsx
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { useWorld } from "@/hooks";
@@ -13,5 +12,5 @@ export const GLCapturer = () => {
     }
   }, [gl, setGl]);
 
-  return null; // This component doesn't render anything
+  return null;
 };
