@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { IoMdClose } from "react-icons/io";
 import { twMerge } from "tailwind-merge";
 import { useWorld } from "@/hooks";
@@ -23,6 +23,20 @@ export const MenuPanel: React.FC<MenuPanelProps> = ({
 }) => {
   const mode = useWorld((state) => state.mode);
 
+  // --- Escape Key Listener ---
+  useEffect(() => {
+    if (!visible) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [visible, onClose]);
+
   return (
     <div
       className={twMerge(
@@ -34,7 +48,7 @@ export const MenuPanel: React.FC<MenuPanelProps> = ({
         visible
           ? "translate-y-0 scale-100 opacity-100"
           : "pointer-events-none translate-y-10 scale-95 opacity-0",
-        // Mode-based spacing (lifts higher in photo mode to clear shutter buttons)
+        // Mode-based spacing
         mode === "photo" ? "bottom-44" : "bottom-28",
         className,
       )}

@@ -11,7 +11,7 @@ import {
   SwitchModeMP3,
 } from "@/assets";
 
-// Internal Audio Management
+// --- Audio Management ---
 const audios = {
   action: new Audio(ActionMP3),
   shutter: new Audio(ShutterMP3),
@@ -20,7 +20,7 @@ const audios = {
   photoBoothMusic: Object.assign(new Audio(PhotoBoothMusicMP3), { loop: true }),
 };
 
-// Types for the Store
+// --- Types ---
 interface LeaderboardEntry {
   username: string;
   value: number;
@@ -28,45 +28,39 @@ interface LeaderboardEntry {
 }
 
 interface WorldState {
-  // Appearance & State
   avatar: any;
   pose: any;
-  item: any;
   theme: any;
+  item: any; // Added item state for accessories
   mode: "explore" | "photo";
   uploading: boolean;
   menuPanelOpened: string | null;
 
-  // Positioning
   characterPosition: Vector3;
   gridPosition: { x: number; y: number };
   gridSize: { x: number; y: number };
   hoveredFrame: string | null;
 
-  // Data
   photos: Record<string, PBData[]>;
   leaderboard: LeaderboardEntry[] | null;
   gl: THREE.WebGLRenderer | null;
 
-  // Actions
   setAvatar: (avatar: any) => void;
   setPose: (pose: any) => void;
-  setItem: (item: any) => void;
   setTheme: (theme: any) => void;
+  setItem: (item: any) => void;
   setGl: (gl: any) => void;
   setHoveredFrame: (frame: string | null) => void;
   setMode: (mode: "explore" | "photo") => void;
   setMenuPanelOpened: (panel: string | null) => void;
   computeCharacterCell: (position: Vector3) => void;
 
-  // Storage Actions (IndexedDB & LocalStorage)
   loadPhotos: () => Promise<void>;
   saveScreenshotAndUpload: (profile: {
     name: string;
     activeAvatar: { headIconUrl: string };
   }) => Promise<void>;
-  loadLeaderboard: () => void;
-  saveToLeaderboard: (username: string) => void;
+  syncLeaderboardFromDB: () => Promise<void>;
 }
 
 const db = new PocketIndexed("pixel-booth-photos");
@@ -74,8 +68,8 @@ const db = new PocketIndexed("pixel-booth-photos");
 export const useWorld = create<WorldState>((set, get) => ({
   avatar: AVATAR_LIST[0],
   pose: poses[0],
-  item: null,
   theme: themes[0],
+  item: null,
   mode: "explore",
   uploading: false,
   menuPanelOpened: null,
@@ -88,20 +82,21 @@ export const useWorld = create<WorldState>((set, get) => ({
   leaderboard: null,
   gl: null,
 
-  // Basic Setters
   setAvatar: (avatar) => set({ avatar }),
   setPose: (pose) => set({ pose }),
-  setItem: (item) => set({ item }),
   setTheme: (theme) => set({ theme }),
+  setItem: (item) => set({ item }),
   setGl: (gl) => set({ gl }),
+
   setMenuPanelOpened: (panel) => {
     const current = get().menuPanelOpened;
+    // If the user presses the same key/button, close it; otherwise switch to the new panel
     set({ menuPanelOpened: current === panel ? null : panel });
   },
 
   setHoveredFrame: (frame) => {
     const { mode, hoveredFrame } = get();
-    if (mode === "photo") return; // Lock frame selection in photo mode
+    if (mode === "photo") return;
     if (frame && frame !== hoveredFrame) {
       audios.action.play().catch(() => {});
     }
@@ -113,11 +108,11 @@ export const useWorld = create<WorldState>((set, get) => ({
       audios.switchMode.play();
       audios.ambientMusic.pause();
       audios.photoBoothMusic.currentTime = 0;
-      audios.photoBoothMusic.play();
+      audios.photoBoothMusic.play().catch(() => {});
     } else {
       audios.photoBoothMusic.pause();
       audios.ambientMusic.currentTime = 0;
-      audios.ambientMusic.play();
+      audios.ambientMusic.play().catch(() => {});
     }
     set({ mode });
   },
@@ -133,7 +128,6 @@ export const useWorld = create<WorldState>((set, get) => ({
     get().characterPosition.copy(position);
   },
 
-  // INDEXED DB logic
   loadPhotos: async () => {
     const records = await db.getFullList();
     const orderedPhotos: Record<string, PBData[]> = {};
@@ -145,6 +139,32 @@ export const useWorld = create<WorldState>((set, get) => ({
     });
 
     set({ photos: orderedPhotos });
+    // After loading photos, update the leaderboard counts automatically
+    await get().syncLeaderboardFromDB();
+  },
+
+  /**
+   * REWRITTEN: Syncs leaderboard by counting actual records in IndexedDB
+   * This ensures LocalStorage matches the truth in the database.
+   */
+  syncLeaderboardFromDB: async () => {
+    const records = await db.getFullList();
+    const counts: Record<string, number> = {};
+
+    // Aggregate counts by username
+    records.forEach((r) => {
+      counts[r.username] = (counts[r.username] || 0) + 1;
+    });
+
+    // Sort and format for UI
+    const sorted = Object.entries(counts)
+      .map(([username, value]) => ({ username, value }))
+      .sort((a, b) => b.value - a.value)
+      .map((item, index) => ({ ...item, rank: index + 1 }));
+
+    // Sync back to LocalStorage for persistence/cache
+    localStorage.setItem("pixel_booth_leaderboard", JSON.stringify(counts));
+    set({ leaderboard: sorted });
   },
 
   saveScreenshotAndUpload: async (profile) => {
@@ -155,11 +175,9 @@ export const useWorld = create<WorldState>((set, get) => ({
     audios.shutter.play();
 
     const size = Math.min(gl.domElement.width, gl.domElement.height);
-    const sizeOutput = Math.min(size, 1024);
-
     const canvas = document.createElement("canvas");
-    canvas.width = sizeOutput;
-    canvas.height = sizeOutput;
+    canvas.width = 1024;
+    canvas.height = 1024;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -171,14 +189,13 @@ export const useWorld = create<WorldState>((set, get) => ({
       size,
       0,
       0,
-      sizeOutput,
-      sizeOutput,
+      1024,
+      1024,
     );
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;
 
-      // Save Photo to IndexedDB
       await db.create({
         cellX: get().gridPosition.x,
         cellY: get().gridPosition.y,
@@ -188,52 +205,24 @@ export const useWorld = create<WorldState>((set, get) => ({
         photo: blob,
       });
 
-      // Update Local Stats (Leaderboard)
-      get().saveToLeaderboard(profile.name);
-
-      // Refresh state
+      // Refresh both photos and the leaderboard from the single source of truth (DB)
       await get().loadPhotos();
+
       set({ hoveredFrame: null, uploading: false });
       get().setMode("explore");
     }, "image/png");
-  },
-
-  // LOCAL STORAGE Leaderboard logic
-  loadLeaderboard: () => {
-    const data = localStorage.getItem("pixel_booth_leaderboard");
-    if (data) {
-      const parsed = JSON.parse(data);
-      // Sort by value descending
-      const sorted = Object.entries(parsed)
-        .map(([username, value]: any) => ({ username, value }))
-        .sort((a, b) => b.value - a.value)
-        .map((item, index) => ({ ...item, rank: index + 1 }));
-
-      set({ leaderboard: sorted });
-    }
-  },
-
-  saveToLeaderboard: (username: string) => {
-    const data = localStorage.getItem("pixel_booth_leaderboard");
-    const parsed = data ? JSON.parse(data) : {};
-
-    // Increment photos taken count
-    parsed[username] = (parsed[username] || 0) + 1;
-
-    localStorage.setItem("pixel_booth_leaderboard", JSON.stringify(parsed));
-    get().loadLeaderboard();
   },
 }));
 
 // Initialize
 useWorld.getState().loadPhotos();
-useWorld.getState().loadLeaderboard();
 
-// Audio listener for initial interaction
+// Global Interaction Listener
 window.addEventListener(
   "click",
   () => {
-    audios.ambientMusic.play().catch(() => {});
+    const music = audios.ambientMusic;
+    if (music.paused) music.play().catch(() => {});
   },
   { once: true },
 );

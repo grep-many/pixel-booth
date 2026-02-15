@@ -1,62 +1,110 @@
 import { CameraControls, Gltf, shaderMaterial } from "@react-three/drei";
 import { extend, type ThreeElement } from "@react-three/fiber";
 import { CharacterModelBone, SimpleCharacter } from "@react-three/viverse";
-// If your IDE allows, you can try importing the type:
-// import { VRMHumanBoneName } from "@pixiv/three-vrm";
-import React, { Suspense, useEffect, useRef } from "react";
-import { BackSide, Color   } from "three";
+import React, { Suspense, useEffect, useRef, useMemo } from "react";
+import { BackSide, Color, Euler } from "three";
 import { useWorld } from "@/hooks";
+import { SupermanGLB } from "@/assets";
 
-// --- Types & Declarations ---
-declare module "@react-three/fiber" {
-  interface ThreeElements {
-    gradientBackgroundMaterial: ThreeElement<typeof GradientBackgroundMaterial>;
-  }
+/**
+ * CORRECTED BONE MAPPING
+ * Key: The Bone name in your VRM (e.g., "Avatar_Hips")
+ * Value: The Track name in your Pose GLB (e.g., "mixamorigHips")
+ */
+const getAvatarBoneMap = () => {
+  const mixamoNames = [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Spine2",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+  ];
+
+  const map: Record<string, string> = {};
+  mixamoNames.forEach((name) => {
+    // Viverse SimpleCharacter boneMap: { [TargetBone]: [SourceTrack] }
+    map[`Avatar_${name}`] = `mixamorig${name}`;
+  });
+  return map;
+};
+// --- Interfaces ---
+
+interface PhotoBoothProps {
+  visible?: boolean;
 }
 
-// FIX: Cast the bone map to the Record type expected by the SDK
-// This resolves the "string is not assignable to VRMHumanBoneName" error
-const MIXAMO_BONE_MAP = {
-  hips: "mixamorigHips",
-  spine: "mixamorigSpine",
-  spine1: "mixamorigSpine1",
-  spine2: "mixamorigSpine2",
-  neck: "mixamorigNeck",
-  head: "mixamorigHead",
-  leftShoulder: "mixamorigLeftShoulder",
-  leftUpperArm: "mixamorigLeftArm",
-  leftLowerArm: "mixamorigLeftForeArm",
-  leftHand: "mixamorigLeftHand",
-  rightShoulder: "mixamorigRightShoulder",
-  rightUpperArm: "mixamorigRightArm",
-  rightLowerArm: "mixamorigRightForeArm",
-  rightHand: "mixamorigRightHand",
-  leftUpperLeg: "mixamorigLeftUpLeg",
-  leftLowerLeg: "mixamorigLeftLeg",
-  leftFoot: "mixamorigLeftFoot",
-  leftToeBase: "mixamorigLeftToeBase",
-  rightUpperLeg: "mixamorigRightUpLeg",
-  rightLowerLeg: "mixamorigRightLeg",
-  rightFoot: "mixamorigRightFoot",
-  rightToeBase: "mixamorigRightToeBase",
-} as Record<string, any>;
-// Using 'any' as the value type here is the quickest fix for the SDK's internal VRM types
-// without needing to import the heavy @pixiv/three-vrm library.
+interface ItemState {
+  model: string;
+  bone: string;
+  scale: number | [number, number, number];
+  position: [number, number, number];
+  rotation?: [number, number, number] | Euler;
+}
 
 // --- Component ---
 
-export const PhotoBooth: React.FC<{ visible?: boolean }> = ({ visible = false }) => {
+export const PhotoBooth: React.FC<PhotoBoothProps> = ({ visible = false }) => {
   const avatar = useWorld((state) => state.avatar);
   const pose = useWorld((state) => state.pose);
-  const item = useWorld((state) => state.item);
+  const item = useWorld((state) => state.item) as ItemState | null;
   const theme = useWorld((state) => state.theme);
 
   const controls = useRef<CameraControls>(null);
 
+  // Generate bone map once
+  const customBoneMap = useMemo(() => getAvatarBoneMap(), []);
+
   useEffect(() => {
     if (visible && controls.current) {
-      controls.current.setLookAt(0, 1, -100, 0, 1, 0, false);
-      controls.current.setLookAt(0, 1, -5, 0, 0.5, 0, true);
+      // Look at the character's upper body/head area
+      controls.current.setLookAt(0, 1, 5, 0, 1, 0, true);
     }
   }, [visible]);
 
@@ -76,8 +124,8 @@ export const PhotoBooth: React.FC<{ visible?: boolean }> = ({ visible = false })
           </mesh>
 
           <directionalLight intensity={2} position={[3, 2, -3]} />
-          <directionalLight intensity={3} position={[-2, 2, 4]} color={theme.to} />
-          <directionalLight intensity={3} position={[2, 2, 4]} color={theme.from} />
+          <directionalLight intensity={3} position={[-2, 2, 4]} color={new Color(theme.to)} />
+          <directionalLight intensity={3} position={[2, 2, 4]} color={new Color(theme.from)} />
 
           <Suspense fallback={null}>
             <SimpleCharacter
@@ -86,7 +134,7 @@ export const PhotoBooth: React.FC<{ visible?: boolean }> = ({ visible = false })
               model={
                 avatar?.vrmUrl
                   ? {
-                      type: "vrm" as const,
+                      type: "vrm",
                       url: avatar.vrmUrl,
                       castShadow: true,
                       receiveShadow: true,
@@ -97,7 +145,7 @@ export const PhotoBooth: React.FC<{ visible?: boolean }> = ({ visible = false })
                 idle: {
                   type: "gltf",
                   url: pose.url,
-                  boneMap: MIXAMO_BONE_MAP,
+                  boneMap: customBoneMap, // Use the retargeted map
                 },
               }}
               movement={{
@@ -123,7 +171,8 @@ export const PhotoBooth: React.FC<{ visible?: boolean }> = ({ visible = false })
   );
 };
 
-// --- Shader Material ---
+// --- Shader Material & Types ---
+
 const GradientBackgroundMaterial = shaderMaterial(
   {
     from: new Color("white"),
@@ -148,3 +197,10 @@ const GradientBackgroundMaterial = shaderMaterial(
 );
 
 extend({ GradientBackgroundMaterial });
+
+// Add the custom material to the JSX Namespace for TS support
+declare module "@react-three/fiber" {
+  interface ThreeElements {
+    gradientBackgroundMaterial: ThreeElement<typeof GradientBackgroundMaterial>;
+  }
+}

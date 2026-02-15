@@ -119,7 +119,7 @@ const MenuButtons: React.FC = () => {
               </MenuButton>
             )}
 
-            <MenuButton onClick={() => setMenuPanelOpened("avatar")} shortcut="A">
+            <MenuButton onClick={() => setMenuPanelOpened("avatar")} shortcut="C">
               <img
                 src={avatar?.headIconUrl ?? user.activeAvatar?.headIconUrl}
                 alt="Avatar"
@@ -149,7 +149,7 @@ const MenuButtons: React.FC = () => {
                 <MenuButton onClick={() => setMenuPanelOpened("theme")} shortcut="F">
                   <MdOutlineInvertColors />
                 </MenuButton>
-                <MenuButton onClick={handleExit} shortcut="Q" className="bg-red-500/50">
+                <MenuButton onClick={handleExit} shortcut="q" className="bg-red-500/50">
                   <IoIosExit />
                 </MenuButton>
               </>
@@ -208,7 +208,10 @@ const MenuButton: React.FC<MenuButtonProps> = ({ children, className, onClick, s
     if (!shortcut || !onClick) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === shortcut.toLowerCase()) {
+      if (
+        e.key.toLowerCase() === shortcut.toLowerCase() ||
+        (shortcut.toLowerCase() === "q" && e.key === "Escape")
+      ) {
         onClick();
       }
     };
