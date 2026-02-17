@@ -1,191 +1,123 @@
 import { CameraControls, Gltf, shaderMaterial } from "@react-three/drei";
-import { extend, type ThreeElement } from "@react-three/fiber";
-import { CharacterModelBone, SimpleCharacter } from "@react-three/viverse";
-import React, { Suspense, useEffect, useRef, useMemo } from "react";
-import { BackSide, Color, Euler } from "three";
-import { useWorld } from "@/hooks";
-import { SupermanGLB } from "@/assets";
+import { extend, useFrame, type ThreeElement } from "@react-three/fiber";
+import {
+  CharacterModelBone,
+  mixamoBoneMap, // Provided by Viverse SDK
+  SimpleCharacter,
+} from "@react-three/viverse";
+import { Suspense, useEffect, useRef } from "react";
+import * as THREE from "three";
+import { useWorld } from "@/hooks"; // Adjust path to your hook
 
-/**
- * CORRECTED BONE MAPPING
- * Key: The Bone name in your VRM (e.g., "Avatar_Hips")
- * Value: The Track name in your Pose GLB (e.g., "mixamorigHips")
- */
-const getAvatarBoneMap = () => {
-  const mixamoNames = [
-    "Hips",
-    "Spine",
-    "Spine1",
-    "Spine2",
-    "Neck",
-    "Head",
-    "LeftShoulder",
-    "LeftArm",
-    "LeftForeArm",
-    "LeftHand",
-    "RightShoulder",
-    "RightArm",
-    "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "LeftToeBase",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot",
-    "RightToeBase",
-    "LeftHandThumb1",
-    "LeftHandThumb2",
-    "LeftHandThumb3",
-    "LeftHandIndex1",
-    "LeftHandIndex2",
-    "LeftHandIndex3",
-    "LeftHandMiddle1",
-    "LeftHandMiddle2",
-    "LeftHandMiddle3",
-    "LeftHandRing1",
-    "LeftHandRing2",
-    "LeftHandRing3",
-    "LeftHandPinky1",
-    "LeftHandPinky2",
-    "LeftHandPinky3",
-    "RightHandThumb1",
-    "RightHandThumb2",
-    "RightHandThumb3",
-    "RightHandIndex1",
-    "RightHandIndex2",
-    "RightHandIndex3",
-    "RightHandMiddle1",
-    "RightHandMiddle2",
-    "RightHandMiddle3",
-    "RightHandRing1",
-    "RightHandRing2",
-    "RightHandRing3",
-    "RightHandPinky1",
-    "RightHandPinky2",
-    "RightHandPinky3",
-  ];
-
-  const map: Record<string, string> = {};
-  mixamoNames.forEach((name) => {
-    // Viverse SimpleCharacter boneMap: { [TargetBone]: [SourceTrack] }
-    map[`Avatar_${name}`] = `mixamorig${name}`;
-  });
-  return map;
-};
-// --- Interfaces ---
-
-interface PhotoBoothProps {
-  visible?: boolean;
+// --- TypeScript Definitions ---
+declare module "@react-three/fiber" {
+  interface ThreeElements {
+    gradientBackgroundMaterial: ThreeElement<typeof GradientBackgroundMaterial>;
+  }
 }
 
-interface ItemState {
-  model: string;
-  bone: string;
-  scale: number | [number, number, number];
-  position: [number, number, number];
-  rotation?: [number, number, number] | Euler;
-}
-
-// --- Component ---
-
-export const PhotoBooth: React.FC<PhotoBoothProps> = ({ visible = false }) => {
+export const PhotoBooth: React.FC<{ visible?: boolean }> = ({ visible = false }) => {
   const avatar = useWorld((state) => state.avatar);
   const pose = useWorld((state) => state.pose);
-  const item = useWorld((state) => state.item) as ItemState | null;
+  const item = useWorld((state) => state.item);
   const theme = useWorld((state) => state.theme);
+  const setGl = useWorld((state) => state.setGl);
 
-  const controls = useRef<CameraControls>(null);
+  const controls = useRef<CameraControls>(null!);
 
-  // Generate bone map once
-  const customBoneMap = useMemo(() => getAvatarBoneMap(), []);
+  useFrame((state) => {
+    if (visible && state.gl) setGl(state.gl);
+  });
 
   useEffect(() => {
     if (visible && controls.current) {
-      // Look at the character's upper body/head area
-      controls.current.setLookAt(0, 1, 5, 0, 1, 0, true);
+      /**
+       * setLookAt(posX, posY, posZ, targetX, targetY, targetZ, transition)
+       * This frames the character from the chest up at a slight distance.
+       */
+      controls.current.setLookAt(
+        0,
+        1.2,
+        3.0, // Camera Position (closer for better detail)
+        0,
+        1.1,
+        0, // Target Look-at (Center of the character)
+        true, // Smooth transition
+      );
     }
-  }, [visible]);
+  }, [visible, avatar?.vrmUrl]);
+
+  if (!visible) return null;
 
   return (
-    <group visible={visible}>
-      {visible && (
-        <>
-          <CameraControls ref={controls} maxDistance={5} minDistance={1} makeDefault />
+    <group>
+      <CameraControls
+        ref={controls}
+        makeDefault
+        // --- VIEW CONSTRAINTS ---
+        minDistance={1.5} // Prevent zooming inside the character
+        maxDistance={6} // Prevent zooming too far out
+        minPolarAngle={0.5} // Prevent looking directly from the top
+        maxPolarAngle={Math.PI / 1.8} // Prevent looking from below the floor
+        azimuthRotateSpeed={0.5} // Slower, smoother rotation
+        polarRotateSpeed={0.5}
+      />
 
-          <mesh>
-            <sphereGeometry args={[42, 16, 16]} />
-            <gradientBackgroundMaterial
-              from={new Color(theme.from)}
-              to={new Color(theme.to)}
-              side={BackSide}
-            />
-          </mesh>
+      <mesh>
+        <sphereGeometry args={[42, 32, 32]} />
+        <gradientBackgroundMaterial
+          from={new THREE.Color(theme.from)}
+          to={new THREE.Color(theme.to)}
+          side={THREE.BackSide}
+        />
+      </mesh>
 
-          <directionalLight intensity={2} position={[3, 2, -3]} />
-          <directionalLight intensity={3} position={[-2, 2, 4]} color={new Color(theme.to)} />
-          <directionalLight intensity={3} position={[2, 2, 4]} color={new Color(theme.from)} />
+      <ambientLight intensity={1.5} />
+      <directionalLight intensity={2} position={[3, 5, 5]} />
 
-          <Suspense fallback={null}>
-            <SimpleCharacter
-              physics={false}
-              cameraBehavior={false}
-              model={
-                avatar?.vrmUrl
-                  ? {
-                      type: "vrm",
-                      url: avatar.vrmUrl,
-                      castShadow: true,
-                      receiveShadow: true,
-                    }
-                  : undefined
-              }
-              animation={{
-                idle: {
-                  type: "gltf",
-                  url: pose.url,
-                  boneMap: customBoneMap, // Use the retargeted map
-                },
-              }}
-              movement={{
-                walk: false,
-                run: false,
-              }}
-            >
-              {item && (
-                <CharacterModelBone bone={item.bone}>
-                  <Gltf
-                    src={item.model}
-                    scale={item.scale}
-                    position={item.position}
-                    rotation={item.rotation}
-                  />
-                </CharacterModelBone>
-              )}
-            </SimpleCharacter>
-          </Suspense>
-        </>
-      )}
+      <Suspense fallback={null}>
+        <SimpleCharacter
+          key={`${avatar?.vrmUrl}-${pose?.url}`}
+          physics={false}
+          cameraBehavior={false}
+          model={avatar ? { type: "vrm", url: avatar?.vrmUrl } : undefined}
+          animation={{
+            idle: {
+              type: "gltf",
+              url: pose?.url,
+              boneMap: mixamoBoneMap,
+            },
+          }}
+          
+          movement={{ walk: false, run: false ,jump:false}}
+        >
+          {item && (
+            <CharacterModelBone bone={item.bone}>
+              <Gltf
+                src={item.model}
+                scale={item.scale}
+                position={item.position}
+                rotation={item.rotation}
+              />
+            </CharacterModelBone>
+          )}
+        </SimpleCharacter>
+      </Suspense>
     </group>
   );
 };
 
-// --- Shader Material & Types ---
-
+// --- Custom Shader Material ---
 const GradientBackgroundMaterial = shaderMaterial(
-  {
-    from: new Color("white"),
-    to: new Color("black"),
-  },
-  /* glsl */ `
+  { from: new THREE.Color("white"), to: new THREE.Color("black") },
+  /* vertex shader */ `
   varying vec2 vUv;
   void main() {
     vUv = uv;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `,
-  /* glsl */ `
+  /* fragment shader */ `
   uniform vec3 from;
   uniform vec3 to;
   varying vec2 vUv;
@@ -197,10 +129,3 @@ const GradientBackgroundMaterial = shaderMaterial(
 );
 
 extend({ GradientBackgroundMaterial });
-
-// Add the custom material to the JSX Namespace for TS support
-declare module "@react-three/fiber" {
-  interface ThreeElements {
-    gradientBackgroundMaterial: ThreeElement<typeof GradientBackgroundMaterial>;
-  }
-}

@@ -1,6 +1,4 @@
-import type { AvatarItem } from "@/hooks";
-
-export const AVATAR_LIST: Pick<AvatarItem, "id" | "vrmUrl" | "headIconUrl">[] = [
+export const AVATAR_LIST= [
   {
     headIconUrl:
       "https://avatar.viverse.com/api/meetingareaselector/v2/newgenavatar/avatars/9b3c01539a04bd7b11dedeb686c0b6af2a110de2d833e263b783514a1881311d7d23/files?filetype=headicon",

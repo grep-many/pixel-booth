@@ -54,7 +54,7 @@ const ActionButton: React.FC = () => {
   return (
     <MenuButton
       shortcut="e"
-      onClick={() => setMode("photo")}
+      onClick={() => isVisible && setMode("photo")}
       className={twMerge(
         "fixed top-1/2 left-2/3 w-auto px-4 text-xs font-black uppercase transition-all duration-500",
         !isVisible && "pointer-events-none translate-y-10 scale-75 opacity-0",
@@ -159,7 +159,7 @@ const MenuButtons: React.FC = () => {
           {mode === "photo" && (
             <MenuButton
               onClick={handleTakePicture}
-              shortcut="E"
+              shortcut="k"
               className="flex w-auto items-center gap-3 bg-white px-6 text-black hover:scale-105 active:scale-95"
             >
               <FaCameraRetro className="text-2xl" />
@@ -208,10 +208,7 @@ const MenuButton: React.FC<MenuButtonProps> = ({ children, className, onClick, s
     if (!shortcut || !onClick) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key.toLowerCase() === shortcut.toLowerCase() ||
-        (shortcut.toLowerCase() === "q" && e.key === "Escape")
-      ) {
+      if (e.key.toLowerCase() === shortcut.toLowerCase() || e.key === "Escape") {
         onClick();
       }
     };
@@ -230,7 +227,7 @@ const MenuButton: React.FC<MenuButtonProps> = ({ children, className, onClick, s
     >
       {children}
       {!!shortcut && (
-        <span className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-md border border-white/20 bg-zinc-900 text-[10px] font-bold text-white transition-colors group-hover:bg-white group-hover:text-black">
+        <span className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-fit items-center justify-center rounded-md border border-white/20 bg-zinc-900 p-1 text-[10px] font-bold text-white transition-colors group-hover:bg-white group-hover:text-black">
           {shortcut.toUpperCase()}
         </span>
       )}
