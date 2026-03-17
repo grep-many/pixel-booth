@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { Vector3 } from "three";
-import { AVATAR_LIST, GRID_CELL_SIZE, HALF_GRID_CELL_SIZE, poses, themes } from "@/constants";
+import { AVATAR_LIST, GRID_CELL_SIZE, HALF_GRID_CELL_SIZE, items, poses, themes } from "@/constants";
 import { PocketIndexed, type PBData } from "@/utils";
 import * as THREE from "three";
 import {
@@ -27,11 +27,16 @@ interface LeaderboardEntry {
   rank: number;
 }
 
+type Avatar = (typeof AVATAR_LIST)[number];
+type Pose = (typeof poses)[number];
+type Theme = (typeof themes)[number];
+type Item = (typeof items)[number];
+
 interface WorldState {
-  avatar: any;
-  pose: any;
-  theme: any;
-  item: any; // Added item state for accessories
+  avatar: Avatar;
+  pose: Pose;
+  theme: Theme;
+  item: Item | null;
   mode: "explore" | "photo";
   uploading: boolean;
   menuPanelOpened: string | null;
@@ -45,11 +50,11 @@ interface WorldState {
   leaderboard: LeaderboardEntry[] | null;
   gl: THREE.WebGLRenderer | null;
 
-  setAvatar: (avatar: any) => void;
-  setPose: (pose: any) => void;
-  setTheme: (theme: any) => void;
-  setItem: (item: any) => void;
-  setGl: (gl: any) => void;
+  setAvatar: (avatar: Avatar) => void;
+  setPose: (pose: Pose) => void;
+  setTheme: (theme: Theme) => void;
+  setItem: (item: Item | null) => void;
+  setGl: (gl: THREE.WebGLRenderer | null) => void;
   setHoveredFrame: (frame: string | null) => void;
   setMode: (mode: "explore" | "photo") => void;
   setMenuPanelOpened: (panel: string | null) => void;
