@@ -1,4 +1,10 @@
-export const AVATAR_LIST= [
+export type Avatar = {
+  headIconUrl: string;
+  id: string | number;
+  vrmUrl: string;
+};
+
+export const AVATAR_LIST: Avatar[] = [
   {
     headIconUrl:
       "https://avatar.viverse.com/api/meetingareaselector/v2/newgenavatar/avatars/9b3c01539a04bd7b11dedeb686c0b6af2a110de2d833e263b783514a1881311d7d23/files?filetype=headicon",
@@ -20,4 +26,4 @@ export const AVATAR_LIST= [
     vrmUrl:
       "https://avatar.viverse.com/api/meetingareaselector/v2/newgenavatar/avatars/7794b8b1e77831d9bdc79df989c39a60a1dbd15170a4c0e5356af59536e55680b1ae/files?filetype=model&lod=original",
   },
-] as const;
+];

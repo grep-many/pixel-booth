@@ -1,4 +1,10 @@
-export const themes = [
+export type Theme = {
+  name: string;
+  from: string;
+  to: string;
+};
+
+export const themes: Theme[] = [
   { name: "Dreamy", from: "#9796f0", to: "#fbc7d4" },
   { name: "Windy", from: "#acb6e5", to: "#86fde8" },
   { name: "Mango", from: "#ffe259", to: "#ffa751" },
@@ -8,4 +14,4 @@ export const themes = [
   { name: "Lavender", from: "#B24592", to: "#F15F79" },
   { name: "Black", from: "#555", to: "#333" },
   { name: "white", from: "#CCC", to: "#FFF" },
-] as const;
+];

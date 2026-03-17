@@ -1,15 +1,8 @@
 import React from "react";
 import { MdOutlineInvertColors } from "react-icons/md";
 import { useWorld } from "@/hooks";
-import { themes } from "@/constants"; // Assuming you exported the themes array from constants
+import { themes, type Theme } from "@/constants"; // Assuming you exported the themes array from constants
 import { MenuPanel } from "./menu-panel";
-
-// --- Types ---
-interface Theme {
-  name: string;
-  from: string;
-  to: string;
-}
 
 export const ThemePicker: React.FC = () => {
   const themePickerOpened = useWorld((state) => state.menuPanelOpened === "theme");

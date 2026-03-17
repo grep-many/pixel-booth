@@ -1,6 +1,16 @@
 import { create } from "zustand";
 import { Vector3 } from "three";
-import { AVATAR_LIST, GRID_CELL_SIZE, HALF_GRID_CELL_SIZE, items, poses, themes } from "@/constants";
+import {
+  AVATAR_LIST,
+  GRID_CELL_SIZE,
+  HALF_GRID_CELL_SIZE,
+  items,
+  poses,
+  themes,
+  type Avatar,
+  type Pose,
+  type Theme,
+} from "@/constants";
 import { PocketIndexed, type PBData } from "@/utils";
 import * as THREE from "three";
 import {
@@ -27,9 +37,6 @@ interface LeaderboardEntry {
   rank: number;
 }
 
-type Avatar = (typeof AVATAR_LIST)[number];
-type Pose = (typeof poses)[number];
-type Theme = (typeof themes)[number];
 type Item = (typeof items)[number];
 
 interface WorldState {

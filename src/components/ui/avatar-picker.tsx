@@ -1,7 +1,7 @@
 import React from "react";
 import { MdPersonSearch } from "react-icons/md";
 import { useWorld } from "@/hooks";
-import { AVATAR_LIST } from "@/constants";
+import { AVATAR_LIST, type Avatar } from "@/constants";
 import { useViverseAvatarList } from "@react-three/viverse";
 import { MenuPanel } from "./menu-panel";
 
@@ -13,7 +13,7 @@ export const AvatarPicker: React.FC = () => {
 
   // Use Viverse list if available, fallback to your constants
   const viverseAvatars = useViverseAvatarList();
-  const avatarList = viverseAvatars?.length ? viverseAvatars : AVATAR_LIST;
+  const avatarList: Avatar[] = viverseAvatars?.length ? viverseAvatars : AVATAR_LIST;
 
   return (
     <MenuPanel

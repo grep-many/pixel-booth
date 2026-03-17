@@ -1,15 +1,8 @@
 import React from "react";
 import { MdEmojiPeople } from "react-icons/md";
 import { useWorld } from "@/hooks";
-import { poses } from "@/constants"; // Assuming your constants file has the poses array
+import { poses, type Pose } from "@/constants"; // Assuming your constants file has the poses array
 import { MenuPanel } from "./menu-panel";
-
-// --- Types ---
-interface Pose {
-  name: string;
-  thumbnail: string;
-  url: string;
-}
 
 export const PosePicker: React.FC = () => {
   const posePickerOpened = useWorld((state) => state.menuPanelOpened === "pose");

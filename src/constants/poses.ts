@@ -13,7 +13,13 @@ import {
   SupermanPoseWEBP,
 } from "@/assets";
 
-export const poses = [
+export type Pose = {
+  name: string;
+  thumbnail: string;
+  url: string;
+};
+
+export const poses: Pose[] = [
   {
     name: "Kung Fu",
     thumbnail: KungFuPoseWEBP,
@@ -44,4 +50,4 @@ export const poses = [
     thumbnail: SupermanPoseWEBP,
     url: SupermanGLB,
   },
-] as const;
+];
