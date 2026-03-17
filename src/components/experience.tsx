@@ -16,6 +16,7 @@ export const Experience = () => {
   const setGl = useWorld((state) => state.setGl);
   const mode = useWorld((state) => state.mode);
   const theme = useWorld((state) => state.theme);
+  const avatarVrmUrl = avatar?.vrmUrl;
 
   // Scene & Refs
   const { gl, scene } = useThree();
@@ -29,11 +30,12 @@ export const Experience = () => {
 
   // Setup Light Target: Required for the light to follow the character
   useEffect(() => {
-    if (directionalLight.current) {
-      scene.add(directionalLight.current.target);
+    const light = directionalLight.current;
+    if (light) {
+      scene.add(light.target);
     }
     return () => {
-      if (directionalLight.current) scene.remove(directionalLight.current.target);
+      if (light) scene.remove(light.target);
     };
   }, [scene]);
 
@@ -55,14 +57,14 @@ export const Experience = () => {
   });
 
   const modelConfig = useMemo(() => {
-    if (!avatar?.vrmUrl) return undefined;
+    if (!avatarVrmUrl) return undefined;
     return {
       type: "vrm" as const,
-      url: avatar.vrmUrl,
+      url: avatarVrmUrl,
       castShadow: true,
       receiveShadow: true,
     };
-  }, [avatar?.vrmUrl]);
+  }, [avatarVrmUrl]);
 
   return (
     <>

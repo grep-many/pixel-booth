@@ -3,9 +3,14 @@ import { Suspense, useState, useEffect, useMemo, memo } from "react";
 import { useWorld } from "@/hooks";
 import * as THREE from "three";
 import { EmptyPoseWEBP, LoadingWEBP, RoomGLB, RoomPicturesGLB } from "@/assets";
+import type { PBData } from "@/utils";
+import type { ThreeElements } from "@react-three/fiber";
 
-export const Room = memo(({ x, y, ...props }: { x: number; y: number; [key: string]: any }) => {
-  const { nodes } = useGLTF(RoomPicturesGLB) as any;
+type RoomProps = ThreeElements["group"] & { x: number; y: number };
+type GLTFResult = ReturnType<typeof useGLTF> & { nodes: Record<string, THREE.Mesh> };
+
+export const Room = memo(({ x, y, ...props }: RoomProps) => {
+  const { nodes } = useGLTF(RoomPicturesGLB) as GLTFResult;
 
   // Actions and state from our store
   const setHoveredFrame = useWorld((state) => state.setHoveredFrame);
@@ -13,9 +18,9 @@ export const Room = memo(({ x, y, ...props }: { x: number; y: number; [key: stri
   const photos = useWorld((state) => state.photos[`${x},${y}`]);
 
   const framePhotos = useMemo(() => {
-    const mapping: Record<string, any> = {};
+    const mapping: Record<string, PBData> = {};
     if (photos) {
-      photos.forEach((photo: any) => {
+      photos.forEach((photo) => {
         const frameKey = !photo.frame || photo.frame === "default" ? "01" : photo.frame;
         mapping[frameKey] = photo;
       });
@@ -72,7 +77,15 @@ export const Room = memo(({ x, y, ...props }: { x: number; y: number; [key: stri
 });
 
 const PhotoMaterial = memo(
-  ({ photo, photoId, isSelected }: { photo?: any; photoId?: string; isSelected: boolean }) => {
+  ({
+    photo,
+    photoId,
+    isSelected,
+  }: {
+    photo?: PBData["photo"];
+    photoId?: PBData["id"];
+    isSelected: boolean;
+  }) => {
     const [texture, setTexture] = useState<THREE.Texture | null>(null);
 
     useEffect(() => {
@@ -115,14 +128,25 @@ const PhotoMaterial = memo(
 
 const PhotoMaterialLoading = () => {
   const texture = useTexture(LoadingWEBP);
-  useEffect(() => {
-    if (texture) {
-      texture.flipY = false;
-      texture.repeat.set(-1, -1);
-      texture.offset.set(1, 1);
-    }
+
+  const preparedTexture = useMemo(() => {
+    if (!texture) return null;
+    const tex = texture.clone();
+    tex.flipY = false;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(-1, -1);
+    tex.offset.set(1, 1);
+    tex.needsUpdate = true;
+    return tex;
   }, [texture]);
-  return <meshStandardMaterial map={texture} transparent color="white" />;
+
+  useEffect(() => {
+    return () => {
+      preparedTexture?.dispose();
+    };
+  }, [preparedTexture]);
+
+  return <meshStandardMaterial map={preparedTexture} transparent color="white" />;
 };
 
 useGLTF.preload(RoomGLB);

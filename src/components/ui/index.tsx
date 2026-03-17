@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { useViverseLogin, useViverseProfile } from "@react-three/viverse";
 import { CgSpinner } from "react-icons/cg";
 import { FaCameraRetro } from "react-icons/fa";
@@ -24,6 +24,12 @@ interface MenuButtonProps {
   onClick?: () => void;
   shortcut?: string;
 }
+
+const anonymousUser = {
+  name: "Anonymous",
+  activeAvatar: { headIconUrl: "https://picsum.photos/200" },
+  anonymous: true,
+} as const;
 
 // --- Main UI Component ---
 export const UI: React.FC = () => {
@@ -76,13 +82,10 @@ const MenuButtons: React.FC = () => {
    * FIX: Correcting the Truthy check.
    * If viverseProfile is null/undefined, we use the fallback object.
    */
-  const user = viverseProfile
-    ? { ...viverseProfile, anonymous: false }
-    : {
-        name: "Anonymous",
-        activeAvatar: { headIconUrl: "https://picsum.photos/200" },
-        anonymous: true,
-      };
+  const user = useMemo(
+    () => (viverseProfile ? { ...viverseProfile, anonymous: false } : anonymousUser),
+    [viverseProfile],
+  );
 
   const handleExit = useCallback(() => {
     setMode("explore");
